@@ -25,8 +25,32 @@ async def create_user(db: AsyncSession, user_create: UserCreate):
     return db_user
 
 
-async def get_readers(db):
+async def get_users(db):
     """Просмотр списка пользователей"""
     result = await db.execute(select(User))
     users = result.scalars().all()
     return users
+
+
+async def find_user_by_username(db, username: str):
+    """Просмотр списка пользователей по их уникальному юзернейму"""
+    result = await db.execute(select(User).where(User.username == username))
+    users = result.scalars().first()
+    return users
+
+
+async def get_user_by_id(db, user_id: int):
+    """Поиск по пользователя по id"""
+    result = await db.execute(select(User).where(User.id == user_id))
+    users = result.scalars().first()
+    return users
+
+
+async def del_user(db, user_id: int):
+    """Удаление пользователя по id"""
+    user = await get_user_by_id(db, user_id)
+    if not user:
+        return False
+    await db.delete(user)
+    await db.commit()
+    return True

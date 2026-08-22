@@ -6,3 +6,7 @@ class UserCreate(BaseModel):
     password: str
     username: str
     fullname: str | None = None
+
+
+class FindUserByUsername(BaseModel):
+    fullname: str | None = None
