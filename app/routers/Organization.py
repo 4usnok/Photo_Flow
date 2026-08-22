@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from models.Organization import Organization
+from app.schemas.OrganizationSchemas import Organization
 
 router_org = APIRouter(prefix="/org", tags=["Organization"])  # Создаём роутер
 
