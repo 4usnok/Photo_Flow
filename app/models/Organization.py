@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, INTEGER
+from sqlalchemy import Column, Integer, String
 
 from core.database import Base
 

@@ -15,13 +15,10 @@ async def get_users_list():
         result = []
         for user in view_users:
             result.append(
-                {
-                    "id": user.id,
-                    "username": user.username,
-                    "email": user.email
-                }
+                {"id": user.id, "username": user.username, "email": user.email}
             )
         return result
+
 
 @router_user.post("/")
 async def new_user(cr_user: UserCreate):
@@ -32,7 +29,7 @@ async def new_user(cr_user: UserCreate):
             "id": db_user.id,
             "username": db_user.username,
             "email": db_user.email,
-            "message": f"Зарегистрирован новый пользователь: {cr_user.username}, {cr_user.email}"
+            "message": f"Зарегистрирован новый пользователь: {cr_user.username}, {cr_user.email}",
         }  # Возвращаем занесение в БД нового юзера
 
 
