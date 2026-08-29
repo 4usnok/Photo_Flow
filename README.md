@@ -14,5 +14,7 @@
 эмбеддингов и метаданных.
 
 # Работа с приложением  
+`python -c "import secrets; print(secrets.token_urlsafe(32))"` -> получение
+секретного кода  
 `uvicorn app.main:app` -> запуск из корня проекта  
 `poetry env active` -> активация виртуального окружения  

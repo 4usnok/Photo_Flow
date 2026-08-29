@@ -5,7 +5,24 @@ from app.config.database import AsSessionLocal
 from app.schemas.UserSchemas import UserCreate
 from app.services.User import create_user, get_users, find_user_by_username, del_user
 
-router_user = APIRouter(prefix="/users", tags=["Users"])  # Создаём роутер
+router_user = APIRouter(prefix="/users", tags=["Users"])  # настройка роутера
+
+
+@router_user.post("/signup", summary="Create new user", tags=["Users"])
+async def new_user(data: UserCreate):
+    """Эндпоинт для регистрации и создания нового пользователя"""
+    async with AsSessionLocal() as db:
+        db_user = await create_user(db, data)
+        if db_user is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Email already exists"
+            )
+        return {
+            "email": db_user.email,
+            "username": db_user.username,
+            "fullname": db_user.fullname,
+            "message": f"Зарегистрирован новый пользователь: {data.username}, {data.email}",
+        }  # Возвращаем занесение в БД нового юзера
 
 
 @router_user.get("/")
@@ -14,24 +31,17 @@ async def get_users_list():
     async with AsSessionLocal() as db:
         view_users = await get_users(db)
         result = []
-        for user in view_users:
-            result.append(
-                {"id": user.id, "username": user.username, "email": user.email}
-            )
-        return result
-
-
-@router_user.post("/")
-async def new_user(cr_user: UserCreate):
-    """Эндпоинт создания юзера"""
-    async with AsSessionLocal() as db:
-        db_user = await create_user(db, cr_user)
-        return {
-            "id": db_user.id,
-            "username": db_user.username,
-            "email": db_user.email,
-            "message": f"Зарегистрирован новый пользователь: {cr_user.username}, {cr_user.email}",
-        }  # Возвращаем занесение в БД нового юзера
+        if result is not None:
+            for user in view_users:
+                result.append(
+                    {
+                        "id": user.id,
+                        "username": user.username,
+                        "email": user.email,
+                        "fullname": user.fullname,
+                    }
+                )
+            return result
 
 
 @router_user.get("/{user_name}/")
@@ -58,5 +68,4 @@ async def delete_user(user_id: int):
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="User not found"
             )
-
         return {"message": f"User with ID {user_id} deleted successfully"}

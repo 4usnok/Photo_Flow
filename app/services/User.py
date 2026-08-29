@@ -1,18 +1,27 @@
-from passlib.context import CryptContext
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.User import User
+from app.config.auth import pwd_context
 from app.schemas.UserSchemas import UserCreate
-
-pwd_context = CryptContext(
-    schemes=["argon2"], deprecated="auto", bcrypt__truncate_error=False
-)
 
 
 async def create_user(db: AsyncSession, user_create: UserCreate):
     """Создание нового пользователя"""
     hashed_password = pwd_context.hash(user_create.password)
+    # Проверка на уникальность по mail
+    res_mail = await db.execute(select(User).where(User.email == user_create.email))
+    existing_mail = res_mail.scalar_one_or_none()
+    if existing_mail:
+        raise HTTPException(status_code=400, detail="Email already exists")
+    # Проверка на уникальность по username
+    res_username = await db.execute(
+        select(User).where(User.username == user_create.username)
+    )
+    existing_username = res_username.scalar_one_or_none()
+    if existing_username:
+        raise HTTPException(status_code=400, detail="Username already exists")
     db_user = User(
         email=user_create.email,
         hashed_password=hashed_password,

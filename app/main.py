@@ -2,8 +2,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.config import auth
 from app.config.database import engine, Base
-from app.routers.Organization import router_org
 from app.routers.User import router_user
 
 
@@ -18,4 +18,11 @@ app = FastAPI(lifespan=lifespan)
 
 # Подключаем роутеры
 app.include_router(router_user)
-app.include_router(router_org)
+app.include_router(auth.router)
+
+# app.include_router(router_photo)
+# app.include_router(router_album)
+# app.include_router(router_favorite)
+# app.include_router(router_photo_version)
+# app.include_router(router_deleted_photo)
+# app.include_router(router_deleted_album)
